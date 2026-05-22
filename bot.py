@@ -1,19 +1,12 @@
-cat > bot.py << 'EOF'
-"""
-╔══════════════════════════════════════════════════════════════════╗
-║  MEME COIN SNIPER BOT v5.3 — BLUEPRINT ALIGNED (ALL-IN-ONE)     ║
-╚══════════════════════════════════════════════════════════════════╝
-"""
-
 import requests, time, threading
 import telebot
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from threading import Lock
 
-BOT_TOKEN = "YOUR TOKEN"
-CHAT_ID   = "ID CHAT TELEGRAM"
-SOLSCAN_API_KEY = "GENERATE ON SOLSCAN"
+BOT_TOKEN = "8918384207:AAGa5YzgfOhLozKdkrBfuU93ZUm3BrXjnys"
+CHAT_ID   = "851158631"
+SOLSCAN_API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjcmVhdGVkQXQiOjE3NDk5ODc3ODIzNTMsImVtYWlsIjoiaGRhbmkwNzBAZ21haWwuY29tIiwiYWN0aW9uIjoidG9rZW4tYXBpIiwiYXBpVmVyc2lvbiI6InYyIiwiaWF0IjoxNzQ5OTg3NzgyfQ.mSlfsjGV6YShw1_Jpf5gNbIWficEOCWcWpfvmabrdek"
 
 SEND_INTERVAL = 180
 CHAINS        = ["solana"]
@@ -87,7 +80,7 @@ def gt_get(url, params=None, retries=3):
             r = gt_session.get(url, params=params, timeout=10)
             if r.status_code==200: return r.json()
             if r.status_code==429: time.sleep(2)
-        except Exception as e: print(f"[GT] retry {attempt+1}: {e}"); time.sleep(1)
+        except: pass
     return None
 def gt_trending(network, page=1):
     d = gt_get(f"{GT}/networks/{network}/trending_pools", params={"page":page,"include":"base_token"})
@@ -157,8 +150,7 @@ def estimate_top10_pct(token_address, total_holders):
 # ══════════════════════════════════════════════════════════════════
 PF_API = "https://frontend-api-v3.pump.fun"
 def check_pumpfun_socials(mint_address, is_pumpfun=False):
-    if not mint_address:
-        return {"has_social": False, "twitter": None, "telegram": None, "website": None}
+    if not mint_address: return {"has_social": False, "twitter": None, "telegram": None, "website": None}
     try:
         r = requests.get(f"{PF_API}/coins/{mint_address}", timeout=10)
         if r.status_code == 200:
@@ -168,10 +160,8 @@ def check_pumpfun_socials(mint_address, is_pumpfun=False):
             web = data.get("website") or data.get("website_link")
             has_any = bool(tw or tg or web)
             return {"has_social": has_any, "twitter": tw, "telegram": tg, "website": web}
-        else:
-            return {"has_social": not is_pumpfun, "twitter": None, "telegram": None, "website": None}
-    except:
-        return {"has_social": not is_pumpfun, "twitter": None, "telegram": None, "website": None}
+    except: pass
+    return {"has_social": not is_pumpfun, "twitter": None, "telegram": None, "website": None}
 
 # ══════════════════════════════════════════════════════════════════
 # PARSE POOL
@@ -239,24 +229,24 @@ def parse_pool(pool, network):
             "viral_score":0, "age_minutes":9999, "wallet_diversity":0.5,
             "hgr_signal":"stagnan", "vds_ticker":vds_ticker, "data_quality":"low",
         }
-    except Exception as e: print(f"[PARSE] {e}"); return None
+    except: return None
 
 # ══════════════════════════════════════════════════════════════════
 # VDS TICKER & PRE-FILTER
 # ══════════════════════════════════════════════════════════════════
 def calc_vds_ticker(symbol):
     s = symbol.upper().strip(); score = 0; tags = []
-    if len(s)<=3: score+=20; tags.append("Ultra short ticker 🎯")
-    elif len(s)<=5: score+=15; tags.append("Short ticker 🟢")
+    if len(s)<=3: score+=20; tags.append("Ultra short ticker")
+    elif len(s)<=5: score+=15; tags.append("Short ticker")
     elif len(s)<=8: score+=8; tags.append("Medium ticker")
     else: score+=2
     animals = ["DOG","CAT","DOGE","SHIB","PEPE","FROG","APE","BEAR","BULL","WOLF","FOX","RAT","MOUSE","PIG","COW","FISH","SHARK","WHALE","MONKEY","GORILLA","DUCK","CHICKEN","BIRD","SNAKE","LION","TIGER"]
-    if any(a in s for a in animals): score+=15; tags.append("Animal meme ✅")
+    if any(a in s for a in animals): score+=15; tags.append("Animal meme")
     memes = ["MOON","WEN","SER","GM","GN","FREN","WAGMI","NGMI","VIBES","COPE","REKT","BASED","CHAD","ALPHA","SIGMA","PUMP","SEND","GIGACHAD","WOJAK","DEGEN","APU","MFER","INU","NEIRO","AI"]
-    if any(m in s for m in memes): score+=12; tags.append("Meme culture word ✅")
+    if any(m in s for m in memes): score+=12; tags.append("Meme culture word")
     absurd = ["TOILET","POOP","BONK","HONK","SKIBIDI","RIZZ","NPC","SIGMA","BASED","BRAINROT","OHIO","SUSSY","BRAIN"]
-    if any(a in s for a in absurd): score+=18; tags.append("Absurdity factor 🤪")
-    if s.isalpha() and 4<=len(s)<=7 and s not in animals+memes+absurd: score+=8; tags.append("Personal name meme 🙋")
+    if any(a in s for a in absurd): score+=18; tags.append("Absurdity factor")
+    if s.isalpha() and 4<=len(s)<=7 and s not in animals+memes+absurd: score+=8; tags.append("Personal name meme")
     if any(c.isdigit() for c in s): score+=5; tags.append("Number meme")
     if len(set(s))<len(s)*0.6: score+=8; tags.append("Repetitive pattern meme")
     return {"score": min(score,50), "tags":tags}
@@ -537,7 +527,7 @@ def detect_fake_pump(f,d):
     if hgr=="stagnan" and bp5m>1.5 and d.get("holder_count",0)>20: flags.append("Buyer masuk tapi holder tidak tumbuh")
     if lh<0.05: flags.append("Liquidity berbahaya")
     if wc>40: flags.append(f"Whale concentration tinggi ({wc:.0f}%)")
-    if wallet_div<0.3 and d.get("unique_buy_ratio",0.5)<0.4: flags.append("Wallet sinkron — bot/whale")
+    if wallet_div<0.3 and d.get("unique_buy_ratio",0.5)<0.4: flags.append("Wallet sinkron")
     if d.get("unique_buy_ratio",0.5)<0.3 and bp5m>1.5: flags.append("Unique buyer rendah")
     if avg_tx>AVG_TX_MAX_WHALE and vr5m>0.3: flags.append(f"Whale dominated (avg tx ${avg_tx:,.0f})")
     if bd5m>82 and lh<0.05: flags.append("FOMO + liq rendah = JEBAKAN")
@@ -576,6 +566,7 @@ def calc_viral_score(d,f):
     gt_sc=d.get("gt_score",0); top10=d.get("top10_pct",30); pf=d.get("is_pumpfun",False)
     bp5m=f["BP5M"]; bp1h=f["BP1H"]; vr5m=f["VR5M"]; bsr5m=f["BSR5M"]
     lh=f["LH"]; pm=f["PM"]; ofs=f["OFS"]; cfs=f["CFS"]; vds_full=f["VDS_FULL"]; smp=f["SMP"]; amm=f["AMM"]; eqs=f["EQS"]
+    holders=d.get("holder_count",0)
     if avg_tx>0:
         if avg_tx<100: score+=20; signals.append("Retail swarm 🐜")
         elif avg_tx<300: score+=16; signals.append("Strong retail")
@@ -625,6 +616,7 @@ def calc_viral_score(d,f):
     if lh<0.03: score-=20; signals.append("❌ Liquidity rug risk")
     if f["DRS"]>0.5: score-=10; signals.append("❌ Distribution risk")
     if f["RSI_MEME"]>0.7: score-=8; signals.append("⚠️ Retail saturasi")
+    if holders==0 and age>60: score-=5; signals.append("⚠️ No holder data")
     return max(0,min(100,score)), signals
 def viral_label(vs):
     if vs>=80: return "🧬 VIRAL CANDIDATE"
