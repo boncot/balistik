@@ -1,0 +1,4 @@
+echo "config.py
+__pycache__/
+*.pyc
+.env" > .gitignore
