@@ -1,0 +1,2 @@
+echo "pyTelegramBotAPI
+requests" > requirements.txt

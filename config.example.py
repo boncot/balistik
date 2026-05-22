@@ -1,0 +1,5 @@
+cat > config.example.py << 'EOF'
+BOT_TOKEN = "YOUR_BOT_TOKEN"
+CHAT_ID = "YOUR_CHAT_ID"
+SOLSCAN_API_KEY = "YOUR_SOLSCAN_KEY"
+EOF
